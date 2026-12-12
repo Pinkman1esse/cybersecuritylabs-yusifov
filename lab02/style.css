@@ -192,6 +192,12 @@ textarea { font-size: 17px; }
 .verdict-box b { font-family: var(--head); }
 .verdict-box .mono { font-family: var(--mono); font-size: 16px; }
 
+/* --- сліпий тест --- */
+.blind { display: flex; gap: 10px; align-items: center; margin-bottom: 12px; }
+.btn-small:disabled { opacity: .4; cursor: default; }
+.reveal { margin-top: 16px; border: 2px dashed var(--ink); padding: 12px 14px; background: #fff; }
+.reveal .mono { font-family: var(--mono); font-size: 16px; }
+
 @media (max-width: 1000px) {
   .sheet { grid-template-columns: 1fr; }
   .results { grid-template-columns: 1fr; }

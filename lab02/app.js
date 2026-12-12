@@ -153,6 +153,38 @@ function showVigAttack() {
     </tbody></table>`;
 }
 
+function showDictAttack() {
+  const c = $('cipherIn').value;
+  if (!c.trim()) return;
+  const r = dictionaryAttackVigenere(c);
+  $('attackOut').innerHTML = `
+    <div class="verdict-box"><b>Перевірено ${r.tried} слів-ключів. П'ять найкращих за хі-квадратом:</b><br>
+      <small>На короткому тексті статистика може помилятися на одну-дві позиції, тому читабельний варіант обирає людина.</small></div>
+    <table class="bf"><thead><tr><th>Ключ</th><th>Результат</th><th>Хі-квадрат</th></tr></thead><tbody>
+    ${r.top.map(x => `<tr><td>${esc(x.key)}</td><td class="mono">${esc(x.text)}</td><td>${Math.round(x.chi)}</td></tr>`).join('')}
+    </tbody></table>`;
+}
+
+// --- сліпий тест ---------------------------------------------------------
+
+let challenge = null;   // відповідь зберігається тільки в пам'яті і не показується, доки її не відкрити
+
+function newChallenge() {
+  challenge = makeChallenge();
+  $('cipherIn').value = challenge.cipherText;
+  $('attackOut').innerHTML = '';
+  $('revealOut').classList.add('hidden');
+  $('revealChallenge').disabled = false;
+  $('blindInfo').textContent = 'Шифр і ключ невідомі. Спробуйте зламати.';
+}
+
+function revealChallenge() {
+  if (!challenge) return;
+  const s = challenge.secret;
+  $('revealOut').innerHTML = `<b>Відповідь:</b> ${s.cipher}, ключ ${esc(s.key)}<br><span class="mono">${esc(s.text)}</span>`;
+  $('revealOut').classList.remove('hidden');
+}
+
 // --- події --------------------------------------------------------------
 
 ['lastName', 'firstName', 'birthDate'].forEach(id => $(id).addEventListener('input', keysFromForm));
@@ -176,3 +208,6 @@ document.querySelectorAll('#freqPick .mode-btn').forEach(btn => btn.addEventList
 $('bfCaesar').addEventListener('click', showCaesarBF);
 $('bfAffine').addEventListener('click', showAffineBF);
 $('atVig').addEventListener('click', showVigAttack);
+$('dictVig').addEventListener('click', showDictAttack);
+$('newChallenge').addEventListener('click', newChallenge);
+$('revealChallenge').addEventListener('click', revealChallenge);

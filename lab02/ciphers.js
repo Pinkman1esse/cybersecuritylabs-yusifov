@@ -281,10 +281,93 @@ function compareCiphers(plain, keys) {
   }));
 }
 
+/**
+ * Словникова атака на Віженера: люди зазвичай беруть ключем звичайне слово,
+ * тому пробуємо поширені слова і обираємо той результат, що найбільше схожий на мову.
+ * Працює навіть на коротких текстах, де статистична атака безсила.
+ */
+const KEY_DICTIONARY = [
+  // пори року та місяці
+  'весна', 'літо', 'осінь', 'зима', 'січень', 'лютий', 'березень', 'квітень', 'травень', 'червень',
+  'липень', 'серпень', 'вересень', 'жовтень', 'листопад', 'грудень',
+  // міста і країни
+  'київ', 'харків', 'львів', 'одеса', 'дніпро', 'полтава', 'суми', 'чернігів', 'україна', 'європа',
+  // дім і люди
+  'мама', 'тато', 'брат', 'сестра', 'друг', 'подруга', 'сім\'я', 'дім', 'хата', 'кімната',
+  'олена', 'іван', 'андрій', 'марія', 'анна', 'максим', 'софія', 'дмитро', 'олег', 'наталія',
+  // природа
+  'сонце', 'небо', 'море', 'річка', 'ліс', 'поле', 'гора', 'зоря', 'місяць', 'вітер',
+  'дощ', 'сніг', 'квітка', 'роза', 'дерево', 'трава', 'хмара', 'вода', 'вогонь', 'земля',
+  // тварини
+  'кіт', 'кішка', 'пес', 'собака', 'кінь', 'птах', 'риба', 'вовк', 'лисиця', 'ведмідь',
+  // їжа
+  'кава', 'чай', 'хліб', 'борщ', 'сало', 'яблуко', 'вишня', 'мед', 'цукор', 'молоко',
+  // навчання та техніка
+  'школа', 'книга', 'зошит', 'урок', 'пара', 'студент', 'лекція', 'іспит', 'диплом', 'університет',
+  'пароль', 'ключ', 'шифр', 'код', 'секрет', 'таємниця', 'захист', 'сервер', 'мережа', 'комп\'ютер',
+  // інше
+  'місто', 'вулиця', 'метро', 'парк', 'музика', 'гра', 'футбол', 'свобода', 'любов', 'щастя',
+  'мрія', 'життя', 'світ', 'час', 'день', 'ніч', 'ранок', 'вечір', 'тиждень', 'рік',
+  'червоний', 'синій', 'жовтий', 'зелений', 'білий', 'чорний', 'золото', 'срібло', 'зірка', 'серце'
+];
+
+function dictionaryAttackVigenere(cipherText, words = KEY_DICTIONARY) {
+  const name = mainAlphabet(cipherText);
+  const results = words.map(w => {
+    const text = vigenereDecrypt(cipherText, w);
+    return { key: w, text, chi: chiSquared(text, name) };
+  }).sort((a, b) => a.chi - b.chi);
+  return { best: results[0], top: results.slice(0, 5), tried: words.length };
+}
+
+// ---------------------------------------------------------------------------
+// Сліпий тест: програма сама обирає текст, шифр і ключ і не показує їх
+// ---------------------------------------------------------------------------
+
+const CHALLENGE_TEXTS = [
+  'Не забудь завтра принести конспект з економіки на першу пару',
+  'Пароль від вайфаю в бібліотеці змінили сьогодні вранці',
+  'Зустрінемось у суботу біля фонтану на площі Свободи о другій',
+  'Контрольну перенесли на четвер тому що викладач захворів',
+  'Купи хліба молока і яблук коли будеш повертатися додому',
+  'Лабораторну з веб програмування треба здати до кінця тижня',
+  'Квитки на потяг до Києва вже куплені вагон номер сім',
+  'Скинь мені будь ласка фото розкладу на наступний тиждень'
+];
+const CHALLENGE_KEYS = ['весна', 'кава', 'харків', 'зима', 'місто', 'ключ'];
+
+function randomInt(n) {
+  const a = new Uint32Array(1);
+  crypto.getRandomValues(a);
+  return a[0] % n;
+}
+
+/** Повертає { cipherText, secret: { cipher, key, text } }. */
+function makeChallenge() {
+  const text = CHALLENGE_TEXTS[randomInt(CHALLENGE_TEXTS.length)];
+  const m = ALPHABETS.ua.length;
+  const type = ['caesar', 'affine', 'vigenere'][randomInt(3)];
+  let cipherText, key;
+  if (type === 'caesar') {
+    const k = 1 + randomInt(m - 1);
+    cipherText = caesarEncrypt(text, k); key = `зсув ${k}`;
+  } else if (type === 'affine') {
+    let a;
+    do { a = 2 + randomInt(m - 2); } while (gcd(a, 26) !== 1 || gcd(a, 33) !== 1);
+    const b = randomInt(m);
+    cipherText = affineEncrypt(text, a, b); key = `a = ${a}, b = ${b}`;
+  } else {
+    const w = CHALLENGE_KEYS[randomInt(CHALLENGE_KEYS.length)];
+    cipherText = vigenereEncrypt(text, w); key = `«${w}»`;
+  }
+  const names = { caesar: 'Цезар', affine: 'афінний', vigenere: 'Віженер' };
+  return { cipherText, secret: { cipher: names[type], key, text } };
+}
+
 if (typeof module !== 'undefined') {
   module.exports = {
     ALPHABETS, FREQ, mod, gcd, modInverse, caesarEncrypt, caesarDecrypt, vigenereEncrypt, vigenereDecrypt,
     affineEncrypt, affineDecrypt, keysFromPerson, frequencies, indexOfCoincidence, chiSquared,
-    bruteForceCaesar, bruteForceAffine, attackVigenere, compareCiphers, mainAlphabet
+    bruteForceCaesar, bruteForceAffine, attackVigenere, compareCiphers, mainAlphabet, makeChallenge, dictionaryAttackVigenere, KEY_DICTIONARY
   };
 }

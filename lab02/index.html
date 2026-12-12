@@ -83,14 +83,21 @@
 
       <!-- Вкладка: злам -->
       <div class="tab-body hidden" id="tab-attack">
-        <p class="muted">Вставте шифротекст без ключа. Програма спробує його зламати.</p>
+        <p class="muted">Вставте шифротекст без ключа або отримайте завдання для сліпого тесту.</p>
+        <div class="blind">
+          <button id="newChallenge" class="btn-small">сліпий тест: нове завдання</button>
+          <button id="revealChallenge" class="btn-small" disabled>показати відповідь</button>
+          <span id="blindInfo" class="muted"></span>
+        </div>
         <textarea id="cipherIn" rows="3" spellcheck="false" placeholder="шифротекст"></textarea>
         <div class="gen-row">
           <button id="bfCaesar" class="btn">Перебір Цезаря</button>
           <button id="bfAffine" class="btn">Перебір афінного</button>
           <button id="atVig" class="btn">Атака на Віженера</button>
+          <button id="dictVig" class="btn">Словник ключів Віженера</button>
         </div>
         <div id="attackOut" class="attack-out"></div>
+        <div id="revealOut" class="reveal hidden"></div>
       </div>
     </section>
   </main>
