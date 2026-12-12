@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Шифрограма - порівняння класичних шифрів</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="mast">
+    <h1 class="brand">Шифро<span class="hl">грама</span></h1>
+    <p class="tagline">Цезар, Віженер і афінний шифр: ключі з особистих даних, порівняння і злам.</p>
+    <p class="meta">ЛР2 / Захист інформації / усе рахується локально, без мережі</p>
+  </header>
+
+  <main class="sheet">
+    <!-- Ліва колонка: дані та ключі -->
+    <section class="dossier">
+      <div class="dossier-head">
+        <span class="label">Ключі</span>
+        <span class="num">№ 002</span>
+      </div>
+      <p class="note">Ключі будуються з особистих даних. Їх можна змінити вручну.</p>
+      <label><span>Прізвище</span><input id="lastName" placeholder="Юсіфов"></label>
+      <label><span>Ім'я</span><input id="firstName" placeholder="Айхан"></label>
+      <label><span>Дата народження</span><input id="birthDate" placeholder="ДД.ММ.РРРР"></label>
+
+      <div class="keys">
+        <div class="key-row">
+          <span class="tag caesar">Ц</span>
+          <label><span>Цезар: зсув = сума цифр дати</span><input id="kShift" type="number"></label>
+        </div>
+        <div class="key-row">
+          <span class="tag vigenere">В</span>
+          <label><span>Віженер: ключ = прізвище</span><input id="kVig"></label>
+        </div>
+        <div class="key-row">
+          <span class="tag affine">А</span>
+          <label class="half"><span>Афінний: a = день</span><input id="kA" type="number"></label>
+          <label class="half"><span>b = місяць</span><input id="kB" type="number"></label>
+        </div>
+        <p class="warn hidden" id="aWarn">a має бути взаємно простим з 26 і 33, інакше розшифрувати неможливо.</p>
+      </div>
+    </section>
+
+    <!-- Права колонка -->
+    <section class="desk">
+      <nav class="tabs">
+        <button class="tab active" data-tab="enc">Шифрування</button>
+        <button class="tab" data-tab="freq">Частоти</button>
+        <button class="tab" data-tab="attack">Злам</button>
+      </nav>
+
+      <!-- Вкладка: шифрування -->
+      <div class="tab-body" id="tab-enc">
+        <div class="mode">
+          <button class="mode-btn active" data-mode="enc">зашифрувати</button>
+          <button class="mode-btn" data-mode="dec">розшифрувати</button>
+        </div>
+        <textarea id="plain" rows="3" spellcheck="false" placeholder="Ваш текст українською або англійською"></textarea>
+
+        <div class="results" id="results"></div>
+
+        <h3>Порівняння</h3>
+        <table class="facts" id="compare">
+          <thead><tr><th></th><th>Довжина</th><th>Змінено літер</th><th>Індекс збігу</th><th>Варіантів ключа</th><th>Однакові літери</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="muted" id="icNote"></p>
+      </div>
+
+      <!-- Вкладка: частоти -->
+      <div class="tab-body hidden" id="tab-freq">
+        <p class="muted">Частоти літер у вихідному тексті (сіре) і після шифрування (колір). Береться текст з вкладки «Шифрування».</p>
+        <div class="pick" id="freqPick">
+          <button class="mode-btn active" data-c="caesar">Цезар</button>
+          <button class="mode-btn" data-c="vigenere">Віженер</button>
+          <button class="mode-btn" data-c="affine">Афінний</button>
+        </div>
+        <svg id="chart" class="chart" viewBox="0 0 860 300" preserveAspectRatio="none"></svg>
+        <p class="chart-note" id="freqNote"></p>
+      </div>
+
+      <!-- Вкладка: злам -->
+      <div class="tab-body hidden" id="tab-attack">
+        <p class="muted">Вставте шифротекст без ключа. Програма спробує його зламати.</p>
+        <textarea id="cipherIn" rows="3" spellcheck="false" placeholder="шифротекст"></textarea>
+        <div class="gen-row">
+          <button id="bfCaesar" class="btn">Перебір Цезаря</button>
+          <button id="bfAffine" class="btn">Перебір афінного</button>
+          <button id="atVig" class="btn">Атака на Віженера</button>
+        </div>
+        <div id="attackOut" class="attack-out"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Юсіфов А. / гр. 6.04.122.010.23.3 / ХНЕУ ім. С. Кузнеця / 2026</footer>
+
+  <script src="ciphers.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
