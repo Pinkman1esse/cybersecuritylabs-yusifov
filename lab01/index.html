@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PassCheck - досьє на пароль</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="mast">
+    <h1 class="brand">Pass<span class="hl">Check</span></h1>
+    <p class="tagline">Досьє на пароль: чи можна його вгадати, знаючи, хто ви.</p>
+    <p class="meta">ЛР1 / Захист інформації / усе рахується локально, без мережі</p>
+  </header>
+
+  <main class="sheet">
+    <!-- Ліва колонка: дані про власника пароля -->
+    <section class="dossier">
+      <div class="dossier-head">
+        <span class="label">Досьє</span>
+        <span class="num">№ 001</span>
+      </div>
+      <p class="note">Те, що про вас можна знайти в мережі. Ці дані нікуди не відправляються.</p>
+      <label><span>Прізвище</span><input id="lastName" placeholder="Юсіфов"></label>
+      <label><span>Ім'я</span><input id="firstName" placeholder="Айхан"></label>
+      <label><span>По батькові</span><input id="patronymic" placeholder="Аділ огли"></label>
+      <label><span>Дата народження</span><input id="birthDate" placeholder="ДД.ММ.РРРР"></label>
+      <label><span>Студентський квиток</span><input id="studentId" placeholder="ХА №00000000"></label>
+      <label><span>E-mail</span><input id="email" placeholder="name@example.com"></label>
+      <label><span>Ще слова про вас</span><input id="extraWords" placeholder="нікнейм, кличка кота, місто">
+        <em>через кому</em>
+      </label>
+    </section>
+
+    <!-- Права колонка: перевірка -->
+    <section class="desk">
+      <nav class="tabs">
+        <button class="tab active" data-tab="single">Перевірка</button>
+        <button class="tab" data-tab="batch">Порівняння</button>
+        <button class="tab" data-tab="gen">Генератор</button>
+      </nav>
+
+      <!-- Вкладка: один пароль -->
+      <div class="tab-body" id="tab-single">
+        <div class="pw-row">
+          <input id="password" type="password" placeholder="введіть пароль" autocomplete="off" spellcheck="false">
+          <button id="togglePw" class="btn-small" title="Показати / сховати">показати</button>
+        </div>
+
+        <div id="result" class="result hidden">
+          <div class="verdict">
+            <div class="score"><span id="scoreValue">-</span><small>/10</small></div>
+            <div class="verdict-body">
+              <div class="meter" id="meter"></div>
+              <div class="tiles" id="pwMap"></div>
+              <div class="legend">
+                <span><i class="personal"></i>особисті дані</span>
+                <span><i class="date"></i>дата</span>
+                <span><i class="dict"></i>словник</span>
+                <span><i class="pattern"></i>шаблон</span>
+              </div>
+            </div>
+            <div class="stamp" id="levelName">-</div>
+          </div>
+
+          <table class="facts">
+            <tr>
+              <th>Довжина</th><th>Типи символів</th><th>Ентропія, біт<br><small>теорія / реально</small></th><th>Підбір офлайн<br><small>10<sup>10</sup> спроб/с</small></th>
+            </tr>
+            <tr>
+              <td id="mLen">-</td><td id="mClasses">-</td><td id="mEntropy">-</td><td id="mCrack">-</td>
+            </tr>
+          </table>
+
+          <div class="cols">
+            <div>
+              <h3>Що знайдено</h3>
+              <ul id="findings" class="findings"></ul>
+            </div>
+            <div>
+              <h3>Що зробити</h3>
+              <ol id="recs" class="recs"></ol>
+            </div>
+          </div>
+
+          <div class="pwned">
+            <button id="pwnedBtn" class="btn-small">перевірити у витоках HIBP</button>
+            <span id="pwnedResult" class="muted">Відправляються лише перші 5 символів SHA-1 хешу (k-анонімність).</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Вкладка: порівняння -->
+      <div class="tab-body hidden" id="tab-batch">
+        <p class="muted">Кожен пароль з нового рядка. Особисті дані беруться з досьє зліва.</p>
+        <textarea id="batchInput" rows="6" placeholder="пароль 1&#10;пароль 2" spellcheck="false"></textarea>
+        <button id="batchBtn" class="btn">Порівняти</button>
+        <table class="batch" id="batchTable">
+          <thead><tr><th>#</th><th>Пароль</th><th>Бал</th><th>Рівень</th><th>Особисті дані</th><th>Підбір</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+
+      <!-- Вкладка: генератор -->
+      <div class="tab-body hidden" id="tab-gen">
+        <p class="muted">Випадковість береться з crypto.getRandomValues(), а не з Math.random().</p>
+        <div class="gen-row">
+          <button id="genPwBtn" class="btn">Пароль, 16 символів</button>
+          <button id="genPhraseBtn" class="btn">Фраза з 4 слів</button>
+        </div>
+        <div class="gen-out" id="genOut">-</div>
+        <button id="genCheckBtn" class="btn-small">перевірити згенерований</button>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Юсіфов А. / гр. 6.04.122.010.23.3 / ХНЕУ ім. С. Кузнеця / 2026</footer>
+
+  <script src="analyzer.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,196 @@
+/* style.css - PassCheck
+   Стиль "досьє": папір у клітинку, чорні рамки, маркер і штамп з оцінкою.
+   Шрифти лежать у папці fonts, тому сторінка однакова на будь-якому ПК. */
+
+@font-face { font-family: 'Unbounded'; font-weight: 800; font-display: swap;
+  src: url(fonts/unbounded-cyrillic-800-normal.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Unbounded'; font-weight: 800; font-display: swap;
+  src: url(fonts/unbounded-latin-800-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: 'Golos'; font-weight: 400; font-display: swap;
+  src: url(fonts/golos-text-cyrillic-400-normal.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Golos'; font-weight: 400; font-display: swap;
+  src: url(fonts/golos-text-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: 'Golos'; font-weight: 600; font-display: swap;
+  src: url(fonts/golos-text-cyrillic-600-normal.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Golos'; font-weight: 600; font-display: swap;
+  src: url(fonts/golos-text-latin-600-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: 'Plex Mono'; font-weight: 400; font-display: swap;
+  src: url(fonts/ibm-plex-mono-cyrillic-400-normal.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Plex Mono'; font-weight: 400; font-display: swap;
+  src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: 'Plex Mono'; font-weight: 600; font-display: swap;
+  src: url(fonts/ibm-plex-mono-cyrillic-600-normal.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Plex Mono'; font-weight: 600; font-display: swap;
+  src: url(fonts/ibm-plex-mono-latin-600-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+
+:root {
+  --ink: #111;
+  --paper: #f3f2ee;
+  --grid: #e2e0d8;
+  --marker: #ffd60a;
+  --red: #e63b2e;
+  --violet: #7b3fe4;
+  --orange: #f28c28;
+  --gray: #9b9b95;
+  --green: #2f9e44;
+  --mono: 'Plex Mono', Consolas, 'Courier New', monospace;
+  --head: 'Unbounded', 'Arial Black', sans-serif;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'Golos', 'Segoe UI', Arial, sans-serif;
+  font-size: 15px;
+  color: var(--ink);
+  background-color: var(--paper);
+  /* папір у клітинку */
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* --- шапка --- */
+.mast { padding: 26px 36px 6px; }
+.brand { font-family: var(--head); font-size: 40px; margin: 0; letter-spacing: -1px; }
+.hl { background: var(--marker); padding: 0 6px; }
+.tagline { margin: 10px 0 2px; font-size: 17px; }
+.meta { margin: 0; font-family: var(--mono); font-size: 12px; color: #555; }
+
+.sheet { display: grid; grid-template-columns: 310px 1fr; gap: 28px; padding: 18px 36px 26px; align-items: start; }
+
+/* --- досьє --- */
+.dossier { background: #fff; border: 2px solid var(--ink); padding: 18px 20px 10px; box-shadow: 6px 6px 0 var(--ink); }
+.dossier-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+.label { font-family: var(--head); font-size: 20px; text-transform: uppercase; }
+.num { font-family: var(--mono); font-size: 13px; }
+.note { font-size: 12.5px; color: #555; margin: 10px 0 14px; }
+.dossier label { display: block; margin-bottom: 12px; }
+.dossier label span { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #444; }
+.dossier label em { font-style: normal; font-size: 11px; color: #777; }
+.dossier input {
+  width: 100%; border: none; border-bottom: 1.5px dashed var(--ink); background: transparent;
+  padding: 5px 0 4px; font: inherit; font-size: 16px;
+}
+.dossier input:focus { outline: none; border-bottom-style: solid; background: #fffbe0; }
+
+/* --- робочий стіл --- */
+.desk { background: #fff; border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0 24px 22px; }
+.tabs { display: flex; margin: 0 -24px 20px; border-bottom: 2px solid var(--ink); }
+.tab {
+  font-family: var(--mono); font-size: 14px; font-weight: 600; background: #fff; color: var(--ink);
+  border: none; border-right: 2px solid var(--ink); padding: 12px 20px; cursor: pointer;
+}
+.tab.active { background: var(--ink); color: #fff; }
+.tab:not(.active):hover { background: #fffbe0; }
+
+.pw-row { display: flex; gap: 0; }
+.pw-row input {
+  flex: 1; font-family: var(--mono); font-size: 22px; padding: 12px 14px;
+  border: 2px solid var(--ink); border-right: none; background: #fff;
+}
+.pw-row input:focus { outline: none; background: #fffbe0; }
+
+.btn, .btn-small {
+  font-family: var(--mono); font-weight: 600; cursor: pointer; border: 2px solid var(--ink);
+  background: var(--marker); color: var(--ink);
+}
+.btn { font-size: 14px; padding: 10px 16px; box-shadow: 3px 3px 0 var(--ink); }
+.btn:active { transform: translate(3px, 3px); box-shadow: none; }
+.btn-small { font-size: 13px; padding: 8px 12px; background: #fff; }
+.btn-small:hover { background: var(--marker); }
+.muted { color: #666; font-size: 13px; }
+.hidden { display: none !important; }
+
+/* --- вердикт --- */
+.result { margin-top: 22px; }
+.verdict { position: relative; display: flex; gap: 22px; align-items: flex-start; padding-right: 150px; }
+.score { font-family: var(--head); font-size: 70px; line-height: .9; min-width: 110px; }
+.score small { font-family: var(--mono); font-size: 18px; font-weight: 400; }
+.verdict-body { flex: 1; }
+/* 10 сегментів шкали */
+.meter { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+.meter i { height: 16px; border: 2px solid var(--ink); background: #fff; }
+.meter i.on { background: var(--level, var(--ink)); }
+/* штамп з рівнем */
+.stamp {
+  position: absolute; right: 4px; top: 0;
+  font-family: var(--head); font-size: 15px; text-transform: uppercase; text-align: center;
+  color: var(--level, var(--ink)); border: 3px solid var(--level, var(--ink));
+  padding: 8px 12px; transform: rotate(-8deg); max-width: 140px; line-height: 1.15;
+  mix-blend-mode: multiply; opacity: .92;
+}
+
+/* карта пароля: кожен символ в окремій клітинці */
+.tiles { display: flex; flex-wrap: wrap; margin-top: 14px; }
+.tiles span {
+  font-family: var(--mono); font-size: 20px; min-width: 30px; text-align: center; padding: 4px 4px;
+  border: 2px solid var(--ink); margin: 0 -2px -2px 0; background: #fff;
+}
+.tiles .personal, .legend .personal { background: var(--red); color: #fff; }
+.tiles .date, .legend .date { background: var(--violet); color: #fff; }
+.tiles .dict, .legend .dict { background: var(--orange); }
+.tiles .pattern, .legend .pattern { background: var(--gray); }
+.legend { margin-top: 10px; display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; font-family: var(--mono); }
+.legend i { display: inline-block; width: 12px; height: 12px; border: 1.5px solid var(--ink); margin-right: 5px; vertical-align: -1px; }
+
+/* таблиця фактів */
+table.facts { width: 100%; border-collapse: collapse; margin: 22px 0 18px; }
+.facts th, .facts td { border: 2px solid var(--ink); padding: 8px 10px; text-align: left; vertical-align: top; }
+.facts th { font-family: var(--mono); font-size: 11px; text-transform: uppercase; font-weight: 600; background: #f7f6f2; }
+.facts th small { text-transform: none; font-weight: 400; color: #666; }
+.facts td { font-family: var(--head); font-size: 17px; }
+
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+h3 { font-family: var(--mono); font-size: 13px; text-transform: uppercase; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+.findings { list-style: none; padding: 0; margin: 0; }
+.findings li { position: relative; padding: 6px 0 8px 30px; font-size: 14px; border-bottom: 1px dashed #bbb; }
+.findings li::before {
+  content: '!'; position: absolute; left: 0; top: 6px; width: 20px; height: 20px; text-align: center;
+  font-family: var(--mono); font-weight: 600; font-size: 13px; line-height: 18px; border: 2px solid var(--ink);
+}
+.findings .critical::before, .findings .high::before { background: var(--red); color: #fff; }
+.findings .medium::before { background: var(--orange); }
+.findings .low::before { background: #ddd; }
+.findings .ok::before { content: '✓'; background: var(--green); color: #fff; }
+.recs { margin: 0; padding: 0; list-style: none; counter-reset: r; }
+.recs li { counter-increment: r; position: relative; padding: 6px 0 8px 30px; font-size: 14px; line-height: 1.35; border-bottom: 1px dashed #bbb; }
+.recs li::before { content: counter(r); position: absolute; left: 0; top: 4px; font-family: var(--head); font-size: 16px; }
+
+.pwned { margin-top: 18px; display: flex; gap: 12px; align-items: center; }
+
+/* порівняння */
+textarea {
+  width: 100%; font-family: var(--mono); font-size: 15px; padding: 10px; border: 2px solid var(--ink);
+  background: #fff; resize: vertical; margin-bottom: 12px;
+}
+textarea:focus { outline: none; background: #fffbe0; }
+table.batch { width: 100%; border-collapse: collapse; margin-top: 18px; font-size: 14px; }
+.batch th { font-family: var(--mono); font-size: 11px; text-transform: uppercase; text-align: left; border-bottom: 2px solid var(--ink); padding: 6px 8px; }
+.batch td { border-bottom: 1px dashed #bbb; padding: 8px; }
+.batch td.mono { font-family: var(--mono); }
+.badge { display: inline-block; min-width: 32px; text-align: center; padding: 2px 6px; font-family: var(--head); color: #fff; border: 2px solid var(--ink); }
+
+/* генератор */
+.gen-row { display: flex; gap: 12px; }
+.gen-out { margin: 18px 0; font-family: var(--mono); font-size: 26px; padding: 16px; border: 2px dashed var(--ink); background: #fffbe0; word-break: break-all; }
+
+.foot { padding: 0 36px 22px; font-family: var(--mono); font-size: 12px; color: #555; }
+
+@media (max-width: 900px) {
+  .sheet { grid-template-columns: 1fr; }
+  .cols { grid-template-columns: 1fr; }
+  .verdict { padding-right: 0; flex-wrap: wrap; }
+  .stamp { position: static; transform: rotate(-4deg); }
+}
