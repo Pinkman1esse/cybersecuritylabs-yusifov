@@ -1,0 +1,34 @@
+$ steghide info cover.jpg
+"cover.jpg":
+  format: jpeg
+  capacity: 97.0 KB
+
+$ steghide embed -cf cover.jpg -ef secret.txt -sf stego_steghide.jpg -p ********
+embedding "secret.txt" in "cover.jpg"... done
+writing stego file "stego_steghide.jpg"... done
+
+$ steghide info stego_steghide.jpg -p ********
+"stego_steghide.jpg":
+  format: jpeg
+  capacity: 97.0 KB
+  embedded file "secret.txt":
+    size: 54.0 Byte
+    encrypted: rijndael-128, cbc
+    compressed: yes
+
+$ steghide extract -sf stego_steghide.jpg -xf extracted.txt -p ********
+wrote extracted data to "extracted.txt".
+
+$ cat extracted.txt
+Юсіфов Айхан Аділ огли, 17.10.2005
+
+$ sha256sum secret.txt extracted.txt
+bb16d5f0277c883983d410fdace9fbc59847f50284ae173f59581cfea87593c7  secret.txt
+bb16d5f0277c883983d410fdace9fbc59847f50284ae173f59581cfea87593c7  extracted.txt
+
+$ steghide extract -sf stego_steghide.jpg -xf wrong.txt -p 12345
+steghide: could not extract any data with that passphrase!
+
+$ ls -l cover.jpg stego_steghide.jpg
+2252538 cover.jpg
+2251786 stego_steghide.jpg
