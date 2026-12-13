@@ -1,0 +1,279 @@
+/* style.css - Печатка (ЛР4)
+   Той самий стиль, що й у ЛР1-ЛР3: папір у клітинку, чорні рамки, маркер.
+   Шрифти лежать у папці fonts, тому сторінка однакова на будь-якому ПК. */
+
+@font-face { font-family: 'Unbounded'; font-weight: 800; font-display: swap;
+  src: url(fonts/unbounded-cyrillic-800-normal.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Unbounded'; font-weight: 800; font-display: swap;
+  src: url(fonts/unbounded-latin-800-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: 'Golos'; font-weight: 400; font-display: swap;
+  src: url(fonts/golos-text-cyrillic-400-normal.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Golos'; font-weight: 400; font-display: swap;
+  src: url(fonts/golos-text-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: 'Golos'; font-weight: 600; font-display: swap;
+  src: url(fonts/golos-text-cyrillic-600-normal.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Golos'; font-weight: 600; font-display: swap;
+  src: url(fonts/golos-text-latin-600-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: 'Plex Mono'; font-weight: 400; font-display: swap;
+  src: url(fonts/ibm-plex-mono-cyrillic-400-normal.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Plex Mono'; font-weight: 400; font-display: swap;
+  src: url(fonts/ibm-plex-mono-latin-400-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+@font-face { font-family: 'Plex Mono'; font-weight: 600; font-display: swap;
+  src: url(fonts/ibm-plex-mono-cyrillic-600-normal.woff2) format('woff2');
+  unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: 'Plex Mono'; font-weight: 600; font-display: swap;
+  src: url(fonts/ibm-plex-mono-latin-600-normal.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+2000-206F, U+2212; }
+
+:root {
+  --ink: #111;
+  --paper: #f3f2ee;
+  --grid: #e2e0d8;
+  --marker: #ffd60a;
+  --red: #e63b2e;
+  --violet: #7b3fe4;
+  --orange: #f28c28;
+  --gray: #9b9b95;
+  --green: #2f9e44;
+  --c-r: #e63b2e;
+  --c-g: #2f9e44;
+  --c-b: #2b6cd8;
+  --teal: #1f8a70;
+  --mono: 'Plex Mono', Consolas, 'Courier New', monospace;
+  --head: 'Unbounded', 'Arial Black', sans-serif;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: 'Golos', 'Segoe UI', Arial, sans-serif;
+  font-size: 15px;
+  color: var(--ink);
+  background-color: var(--paper);
+  /* папір у клітинку */
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+/* --- шапка --- */
+.mast { padding: 26px 36px 6px; }
+.brand { font-family: var(--head); font-size: 40px; margin: 0; letter-spacing: -1px; }
+.hl { background: var(--marker); padding: 0 6px; }
+.tagline { margin: 10px 0 2px; font-size: 17px; }
+.meta { margin: 0; font-family: var(--mono); font-size: 12px; color: #555; }
+
+.sheet { display: grid; grid-template-columns: 310px 1fr; gap: 28px; padding: 18px 36px 26px; align-items: start; }
+
+/* --- досьє --- */
+.dossier { background: #fff; border: 2px solid var(--ink); padding: 18px 20px 10px; box-shadow: 6px 6px 0 var(--ink); }
+.dossier-head { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 2px solid var(--ink); padding-bottom: 8px; }
+.label { font-family: var(--head); font-size: 20px; text-transform: uppercase; }
+.num { font-family: var(--mono); font-size: 13px; }
+.note { font-size: 12.5px; color: #555; margin: 10px 0 14px; }
+.dossier label { display: block; margin-bottom: 12px; }
+.dossier label span { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #444; }
+.dossier label em { font-style: normal; font-size: 11px; color: #777; }
+.dossier input {
+  width: 100%; border: none; border-bottom: 1.5px dashed var(--ink); background: transparent;
+  padding: 5px 0 4px; font: inherit; font-size: 16px;
+}
+.dossier input:focus { outline: none; border-bottom-style: solid; background: #fffbe0; }
+
+/* --- робочий стіл --- */
+.desk { background: #fff; border: 2px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); padding: 0 24px 22px; }
+.tabs { display: flex; margin: 0 -24px 20px; border-bottom: 2px solid var(--ink); }
+.tab {
+  font-family: var(--mono); font-size: 14px; font-weight: 600; background: #fff; color: var(--ink);
+  border: none; border-right: 2px solid var(--ink); padding: 12px 20px; cursor: pointer;
+}
+.tab.active { background: var(--ink); color: #fff; }
+.tab:not(.active):hover { background: #fffbe0; }
+
+.pw-row { display: flex; gap: 0; }
+.pw-row input {
+  flex: 1; font-family: var(--mono); font-size: 22px; padding: 12px 14px;
+  border: 2px solid var(--ink); border-right: none; background: #fff;
+}
+.pw-row input:focus { outline: none; background: #fffbe0; }
+
+.btn, .btn-small {
+  font-family: var(--mono); font-weight: 600; cursor: pointer; border: 2px solid var(--ink);
+  background: var(--marker); color: var(--ink);
+}
+.btn { font-size: 14px; padding: 10px 16px; box-shadow: 3px 3px 0 var(--ink); }
+.btn:active { transform: translate(3px, 3px); box-shadow: none; }
+.btn-small { font-size: 13px; padding: 8px 12px; background: #fff; }
+.btn-small:hover { background: var(--marker); }
+.muted { color: #666; font-size: 13px; }
+.hidden { display: none !important; }
+
+/* таблиця фактів */
+table.facts { width: 100%; border-collapse: collapse; margin: 22px 0 18px; }
+.facts th, .facts td { border: 2px solid var(--ink); padding: 8px 10px; text-align: left; vertical-align: top; }
+.facts th { font-family: var(--mono); font-size: 11px; text-transform: uppercase; font-weight: 600; background: #f7f6f2; }
+.facts th small { text-transform: none; font-weight: 400; color: #666; }
+.facts td { font-family: var(--head); font-size: 17px; }
+
+.cols { display: grid; grid-template-columns: 1fr 1fr; gap: 26px; }
+h3 { font-family: var(--mono); font-size: 13px; text-transform: uppercase; margin: 0 0 10px; padding-bottom: 6px; border-bottom: 2px solid var(--ink); }
+/* порівняння */
+textarea {
+  width: 100%; font-family: var(--mono); font-size: 15px; padding: 10px; border: 2px solid var(--ink);
+  background: #fff; resize: vertical; margin-bottom: 12px;
+}
+textarea:focus { outline: none; background: #fffbe0; }
+/* генератор */
+.gen-row { display: flex; gap: 12px; }
+.foot { padding: 0 36px 22px; font-family: var(--mono); font-size: 12px; color: #555; }
+
+
+
+/* --- ліва колонка --- */
+.dossier textarea { font-family: var(--mono); font-size: 15px; margin: 4px 0 0; }
+.opts { border-top: 2px solid var(--ink); margin-top: 4px; padding-top: 12px; }
+.opt-title { display: block; font-family: var(--mono); font-size: 11px; text-transform: uppercase; letter-spacing: .5px; color: #444; margin-bottom: 6px; }
+.pick { display: flex; margin-bottom: 12px; flex-wrap: wrap; }
+.mode-btn {
+  font-family: var(--mono); font-size: 13px; font-weight: 600; padding: 7px 14px; cursor: pointer;
+  background: #fff; border: 2px solid var(--ink); margin-right: -2px;
+}
+.mode-btn.active { background: var(--ink); color: #fff; }
+.mode-btn.ch.r.active { background: var(--c-r); }
+.mode-btn.ch.g.active { background: var(--c-g); }
+.mode-btn.ch.b.active { background: var(--c-b); }
+.dossier label.check, label.check { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; color: #444; margin: 0 0 12px; }
+label.check input { width: auto; margin-top: 2px; }
+label.check.inline { margin: 0; align-items: center; }
+.cap { border-top: 2px solid var(--ink); padding-top: 12px; margin-top: 4px; }
+.cap-bar { height: 14px; border: 2px solid var(--ink); background: #fff; }
+.cap-bar i { display: block; height: 100%; width: 0; background: var(--marker); }
+.cap-bar i.over { background: var(--red); }
+#capText { margin: 8px 0 6px; font-family: var(--mono); font-size: 12px; }
+
+/* --- вкладки --- */
+.drop {
+  display: block; border: 2px dashed var(--ink); padding: 18px; text-align: center; cursor: pointer;
+  background: repeating-linear-gradient(45deg, #fff, #fff 10px, #fafaf6 10px, #fafaf6 20px);
+}
+.drop:hover, .drop.over { background: #fffbe0; }
+.drop input, .file-btn input { display: none; }
+.file-btn { cursor: pointer; }
+.file-info { font-family: var(--mono); font-size: 12.5px; color: #444; margin: 8px 0 12px; min-height: 1em; }
+.gen-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+.btn:disabled { opacity: .45; cursor: default; box-shadow: none; }
+.err { color: var(--red); font-family: var(--mono); font-size: 13px; }
+
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin: 6px 0 20px; }
+.pair figure { margin: 0; }
+.pair figcaption { font-family: var(--mono); font-size: 12px; text-transform: uppercase; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; min-height: 26px; }
+.pair canvas { width: 100%; border: 2px solid var(--ink); display: block; background: #fff; }
+.stamp {
+  font-family: var(--head); font-size: 11px; color: var(--green); border: 2.5px solid var(--green);
+  padding: 2px 8px; transform: rotate(-4deg); text-transform: uppercase; background: #fff;
+}
+
+/* --- кроки --- */
+.step { display: grid; grid-template-columns: 34px 1fr; gap: 12px; margin-bottom: 18px; }
+.step-n { width: 30px; height: 30px; border: 2px solid var(--ink); background: var(--marker); font-family: var(--head); text-align: center; line-height: 26px; }
+.step table { margin-top: 8px; }
+.bin b { background: var(--marker); }
+.bin b.flip { background: var(--red); color: #fff; }
+.frame { display: flex; margin-top: 10px; border: 2px solid var(--ink); font-family: var(--mono); font-size: 11.5px; }
+.frame div { padding: 6px 8px; border-right: 2px solid var(--ink); }
+.frame div:last-child { border-right: none; }
+.frame div small { display: block; color: #555; font-size: 10.5px; }
+.frame .f-mark { background: var(--marker); }
+.frame .f-data { flex: 1; background: #fff; }
+.frame .f-crc { background: #e7f4ea; }
+.why { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 8px; }
+.why > div { border: 2px solid var(--ink); padding: 10px 12px; background: #fff; }
+.swatches { display: flex; gap: 8px; align-items: center; margin: 8px 0; font-family: var(--mono); font-size: 12px; }
+.swatches i { width: 54px; height: 34px; border: 2px solid var(--ink); display: inline-block; }
+
+/* --- результати --- */
+.verdict-box { border: 2px solid var(--ink); background: #fffbe0; padding: 12px 14px; margin-bottom: 14px; box-shadow: 4px 4px 0 var(--ink); }
+.verdict-box b { font-family: var(--head); }
+.secret { font-family: var(--mono); font-size: 22px; background: #fff; border: 2px solid var(--ink); padding: 12px 14px; margin: 12px 0; word-break: break-word; }
+.attack-out { margin-top: 14px; }
+.bf { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+.bf td, .bf th { border-bottom: 1px dashed #bbb; padding: 4px 8px; text-align: left; }
+.bf th { font-family: var(--mono); font-size: 11px; text-transform: uppercase; border-bottom: 2px solid var(--ink); }
+.bf td.mono, .bf .mono { font-family: var(--mono); }
+.ok { color: var(--green); font-weight: 600; }
+.bad { color: var(--red); font-weight: 600; }
+.facts td { font-size: 15px; }
+.facts td:first-child { font-family: var(--mono); font-weight: 600; font-size: 13px; }
+.diffs { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; margin-top: 6px; }
+.diffs figure { margin: 0; }
+.diffs figcaption { font-family: var(--mono); font-size: 11.5px; text-transform: uppercase; margin-bottom: 6px; }
+.diffs canvas { width: 100%; border: 2px solid var(--ink); display: block; image-rendering: pixelated; background: #fff; }
+
+/* --- пошук --- */
+.chart { width: 100%; border: 2px solid var(--ink); background: #fff; display: block; }
+.chart.small { height: 200px; margin-bottom: 6px; }
+#histChart { height: 160px; }
+.chart text { font-family: var(--mono); font-size: 11px; fill: var(--ink); }
+.plane { width: 100%; border: 2px solid var(--ink); display: block; image-rendering: pixelated; margin-bottom: 6px; }
+
+/* --- метадані --- */
+.meta-table td.risk { font-family: 'Golos', sans-serif; font-size: 13px; color: var(--red); }
+.meta-group td { background: #f7f6f2; font-family: var(--mono); font-size: 11px; text-transform: uppercase; font-weight: 600; }
+
+@media (max-width: 1000px) {
+  .sheet { grid-template-columns: 1fr; }
+  .pair, .why, .diffs, .cols { grid-template-columns: 1fr; }
+}
+
+/* ===== ЛР4: Печатка ===== */
+.secret-row { display: flex; gap: 8px; align-items: center; }
+.secret-row input { flex: 1; }
+.secret-row .btn-small { padding: 6px 10px; font-size: 12px; }
+.btn.wide { width: 100%; margin: 6px 0 14px; }
+.keycard { border: 2px solid var(--ink); background: #fffbe0; padding: 10px 12px; margin-bottom: 12px; }
+.keycard .gen-row { margin: 8px 0 0; }
+.fp { font-family: var(--mono); font-size: 14px; font-weight: 600; line-height: 1.5; word-spacing: 2px; }
+.three { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+.drop.small { padding: 14px 10px; font-size: 13px; }
+.drop.small b { display: block; margin-bottom: 4px; }
+.drop.small.ready { background: #e7f4ea; border-style: solid; }
+.hex { font-family: var(--mono); font-size: 12.5px; word-break: break-all; line-height: 1.45; background: #fff; border: 1px dashed #aaa; padding: 6px 8px; margin: 4px 0; }
+.hex.masked { color: #555; }
+.kstep { display: grid; grid-template-columns: 34px 1fr; gap: 12px; margin-bottom: 16px; }
+.kstep b.t { display: block; margin-bottom: 4px; }
+.doc-card { border: 2px solid var(--ink); background: #fff; padding: 12px 14px; margin-bottom: 12px; box-shadow: 4px 4px 0 var(--ink); }
+.doc-card h4 { margin: 0 0 6px; font-family: var(--mono); font-size: 14px; }
+.doc-card .row { display: grid; grid-template-columns: 150px 1fr; gap: 10px; font-size: 13px; margin: 3px 0; align-items: start; }
+.doc-card .row > span:first-child { font-family: var(--mono); font-size: 12px; color: #555; padding-top: 6px; }
+.verdict { display: flex; gap: 22px; align-items: center; border: 2px solid var(--ink); background: #fff; padding: 16px 18px; margin: 6px 0 14px; box-shadow: 4px 4px 0 var(--ink); }
+.big-stamp {
+  font-family: var(--head); font-size: 26px; padding: 6px 16px; border: 4px solid; transform: rotate(-6deg);
+  text-transform: uppercase; white-space: nowrap; background: #fff;
+}
+.big-stamp.ok { color: var(--green); border-color: var(--green); }
+.big-stamp.bad { color: var(--red); border-color: var(--red); }
+.verdict p { margin: 0; font-size: 14.5px; }
+#forgeText { width: 100%; box-sizing: border-box; font-family: var(--mono); font-size: 14px; border: 2px solid var(--ink); padding: 10px 12px; background: #fff; margin-bottom: 12px; resize: vertical; }
+.bitgrid { display: grid; grid-template-columns: repeat(64, 1fr); gap: 1px; margin: 6px 0 4px; max-width: 640px; }
+.bitgrid i { display: block; aspect-ratio: 1; background: #d9d7cf; }
+.bitgrid i.d { background: var(--red); }
+.diffline { font-family: var(--mono); font-size: 14px; background: #fff; border: 1px dashed #aaa; padding: 6px 8px; margin: 4px 0; white-space: pre-wrap; }
+.diffline del { background: #ffd6d2; text-decoration: line-through; }
+.diffline ins { background: #c9f0d2; text-decoration: none; font-weight: 700; }
+.forge-card { border: 2px solid var(--ink); background: #fff; padding: 12px 14px; margin-bottom: 14px; }
+.forge-card h4 { margin: 0 0 8px; font-family: var(--head); font-size: 15px; }
+.forge-card .res { display: flex; gap: 14px; align-items: center; margin-top: 8px; }
+.mini-stamp { font-family: var(--head); font-size: 13px; padding: 2px 8px; border: 2.5px solid; transform: rotate(-4deg); text-transform: uppercase; white-space: nowrap; }
+.mini-stamp.ok { color: var(--green); border-color: var(--green); }
+.mini-stamp.bad { color: var(--red); border-color: var(--red); }
+@media (max-width: 1000px) { .three { grid-template-columns: 1fr; } }
+.hex.pre { white-space: pre-wrap; word-break: break-word; }

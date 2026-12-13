@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Печатка - особистий цифровий підпис</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="mast">
+    <h1 class="brand">Печ<span class="hl">атка</span></h1>
+    <p class="tagline">Особистий цифровий підпис: ключі з моїх даних, підпис документів, перевірка і спроби підробки.</p>
+    <p class="meta">ЛР4 / Захист інформації / навчальний RSA, усе рахується локально</p>
+  </header>
+
+  <main class="sheet">
+    <!-- Ліва колонка: власник ключа -->
+    <section class="dossier">
+      <div class="dossier-head">
+        <span class="label">Власник</span>
+        <span class="num">№ 004</span>
+      </div>
+      <label><span>Прізвище</span><input id="surname" placeholder="Петренко"></label>
+      <label><span>Дата народження <em>(ДДММРРРР)</em></span><input id="birth" placeholder="15031995" maxlength="8"></label>
+      <label><span>Секретне слово</span>
+        <div class="secret-row"><input id="secret" type="password" placeholder="secret_word"><button class="btn-small" id="showSecret">показати</button></div>
+      </label>
+      <div class="opts">
+        <span class="opt-title">Хеш-алгоритм</span>
+        <div class="pick" id="algPick">
+          <button class="mode-btn" data-alg="SHA-1">SHA-1</button>
+          <button class="mode-btn active" data-alg="SHA-256">256</button>
+          <button class="mode-btn" data-alg="SHA-384">384</button>
+          <button class="mode-btn" data-alg="SHA-512">512</button>
+        </div>
+        <span class="opt-title">Довжина ключа, біт</span>
+        <div class="pick" id="bitsPick">
+          <button class="mode-btn" data-bits="512">512</button>
+          <button class="mode-btn active" data-bits="1024">1024</button>
+          <button class="mode-btn" data-bits="2048">2048</button>
+        </div>
+      </div>
+      <button class="btn wide" id="doKeys">Згенерувати ключі</button>
+      <div class="keycard hidden" id="keyCard">
+        <span class="opt-title">Відбиток публічного ключа</span>
+        <div class="fp" id="fpText"></div>
+        <p class="muted" id="keyInfo"></p>
+        <div class="gen-row">
+          <button class="btn-small" id="savePub">публічний ключ</button>
+          <button class="btn-small" id="savePriv">приватний ключ</button>
+        </div>
+      </div>
+      <label class="check"><input type="checkbox" id="showPrivate"> показувати приватні значення повністю</label>
+    </section>
+
+    <!-- Права колонка -->
+    <section class="desk">
+      <nav class="tabs">
+        <button class="tab active" data-tab="keys">Ключі</button>
+        <button class="tab" data-tab="sign">Підписати</button>
+        <button class="tab" data-tab="verify">Перевірити</button>
+        <button class="tab" data-tab="forge">Підробка</button>
+        <button class="tab" data-tab="simple">Схема з методички</button>
+      </nav>
+
+      <!-- Ключі -->
+      <div class="tab-body" id="tab-keys">
+        <p class="muted" id="keysHint">Введіть прізвище, дату народження і секретне слово, потім натисніть «Згенерувати ключі».</p>
+        <div id="keySteps" class="hidden"></div>
+      </div>
+
+      <!-- Підписати -->
+      <div class="tab-body hidden" id="tab-sign">
+        <label class="drop" id="dropSign"><input type="file" id="fileSign" multiple>
+          <b>Перетягніть документи</b> (будь-які файли: .docx, .pdf, .txt) або натисніть, щоб вибрати. Можна кілька одразу.
+        </label>
+        <div class="gen-row">
+          <button class="btn" id="doSign" disabled>Підписати</button>
+          <button class="btn-small" id="saveAllSigs" disabled>завантажити всі підписи</button>
+        </div>
+        <div id="signOut"></div>
+      </div>
+
+      <!-- Перевірити -->
+      <div class="tab-body hidden" id="tab-verify">
+        <div class="three">
+          <label class="drop small" id="dropVDoc"><input type="file" id="fileVDoc"><b>1. Документ</b><span id="nameVDoc" class="muted">не вибрано</span></label>
+          <label class="drop small" id="dropVSig"><input type="file" id="fileVSig" accept=".sig,.json"><b>2. Підпис (.sig)</b><span id="nameVSig" class="muted">не вибрано</span></label>
+          <label class="drop small" id="dropVKey"><input type="file" id="fileVKey" accept=".key,.json"><b>3. Публічний ключ</b><span id="nameVKey" class="muted">або мій поточний</span></label>
+        </div>
+        <div class="gen-row"><button class="btn" id="doVerify" disabled>Перевірити підпис</button></div>
+        <div id="verifyOut"></div>
+      </div>
+
+      <!-- Підробка -->
+      <div class="tab-body hidden" id="tab-forge">
+        <p class="muted">Документ для експериментів. Спочатку підпишіть його своїм ключем, потім змінюйте текст або пробуйте підробити підпис.</p>
+        <textarea id="forgeText" rows="9" spellcheck="false"></textarea>
+        <div class="gen-row">
+          <button class="btn" id="forgeSign" disabled>1. Підписати текст</button>
+          <button class="btn-small" id="forgeCheck" disabled>перевірити поточний текст</button>
+          <button class="btn-small" id="forgeEdit" disabled>змінити один символ</button>
+        </div>
+        <div class="gen-row">
+          <button class="btn-small" id="forgeOther" disabled>підпис ключем зловмисника</button>
+          <button class="btn-small" id="forgeRandom" disabled>підбір випадкових підписів</button>
+          <button class="btn-small" id="forgeSwap" disabled>підміна публічного ключа</button>
+          <button class="btn-small" id="forgeCrack" disabled>підбір секретного слова</button>
+        </div>
+        <div id="forgeOut"></div>
+      </div>
+
+      <!-- Схема з методички -->
+      <div class="tab-body hidden" id="tab-simple">
+        <p class="muted">Приклад із методички: приватний = SHA-256(прізвище + дата + слово), публічний = приватний · 7 mod 1000007, підпис = хеш документа XOR приватний. Документ - текст із вкладки «Підробка».</p>
+        <div class="gen-row"><button class="btn" id="doSimple" disabled>Підписати за схемою з методички і атакувати</button></div>
+        <div id="simpleOut"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Юсіфов А. / гр. 6.04.122.010.23.3 / ХНЕУ ім. С. Кузнеця / 2026</footer>
+
+  <script src="sign.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
