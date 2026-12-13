@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тайник - текст у молодших бітах пікселів</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="mast">
+    <h1 class="brand">Тай<span class="hl">ник</span></h1>
+    <p class="tagline">LSB-стеганографія: сховати текст у фото, витягти його, порівняти зображення і пошукати чужі тайники.</p>
+    <p class="meta">ЛР3 / Захист інформації / усе рахується локально, фото нікуди не надсилаються</p>
+  </header>
+
+  <main class="sheet">
+    <!-- Ліва колонка: що і як ховаємо -->
+    <section class="dossier">
+      <div class="dossier-head">
+        <span class="label">Повідомлення</span>
+        <span class="num">№ 003</span>
+      </div>
+      <label><span>Текст, який сховати</span>
+        <textarea id="message" rows="4" spellcheck="false" placeholder="Повне ім'я та дата народження"></textarea>
+      </label>
+      <label><span>Пароль <em>(необов'язково - шифр Віженера над байтами)</em></span><input id="password" placeholder="без шифрування"></label>
+
+      <div class="opts">
+        <span class="opt-title">Канали</span>
+        <div class="pick" id="chPick">
+          <button class="mode-btn ch r active" data-ch="R">R</button>
+          <button class="mode-btn ch g active" data-ch="G">G</button>
+          <button class="mode-btn ch b active" data-ch="B">B</button>
+        </div>
+        <span class="opt-title">Молодших бітів у каналі</span>
+        <div class="pick" id="bitPick">
+          <button class="mode-btn active" data-bits="1">1</button>
+          <button class="mode-btn" data-bits="2">2</button>
+          <button class="mode-btn" data-bits="3">3</button>
+          <button class="mode-btn" data-bits="4">4</button>
+        </div>
+        <label class="check"><input type="checkbox" id="highBit"> писати в старший (7-й) біт - лише щоб побачити, чому так не роблять</label>
+      </div>
+
+      <div class="cap" id="capBox">
+        <div class="cap-bar"><i id="capFill"></i></div>
+        <p id="capText" class="muted">Завантажте зображення, щоб побачити місткість.</p>
+      </div>
+    </section>
+
+    <!-- Права колонка -->
+    <section class="desk">
+      <nav class="tabs">
+        <button class="tab active" data-tab="hide">Сховати</button>
+        <button class="tab" data-tab="extract">Витягти</button>
+        <button class="tab" data-tab="compare">Порівняти</button>
+        <button class="tab" data-tab="search">Пошук</button>
+        <button class="tab" data-tab="meta">Метадані</button>
+      </nav>
+
+      <!-- Сховати -->
+      <div class="tab-body" id="tab-hide">
+        <label class="drop" id="dropHide"><input type="file" id="fileHide" accept="image/*">
+          <b>Перетягніть фото сюди</b> або натисніть, щоб вибрати. JPG, PNG, WebP.
+        </label>
+        <p class="file-info" id="infoHide"></p>
+        <div class="gen-row">
+          <button class="btn" id="doHide" disabled>Сховати текст</button>
+          <button class="btn-small" id="doFill" disabled>заповнити 100% випадковими байтами</button>
+          <button class="btn-small" id="saveStego" disabled>завантажити стегоконтейнер .png</button>
+          <button class="btn-small" id="saveOrig" disabled>оригінал як .png</button>
+        </div>
+        <p class="err hidden" id="errHide"></p>
+
+        <div class="pair" id="pairHide">
+          <figure><figcaption>Оригінал</figcaption><canvas id="cvOrig"></canvas></figure>
+          <figure><figcaption>Зі схованим текстом <span class="stamp hidden" id="stampSame">на око те саме</span></figcaption><canvas id="cvStego"></canvas></figure>
+        </div>
+
+        <div id="steps" class="hidden">
+          <h3>Як це працює, крок за кроком</h3>
+          <div class="step"><span class="step-n">1</span><div>
+            <b>Текст → байти UTF-8 → біти.</b> <span id="s1sum" class="muted"></span>
+            <table class="bf" id="s1table"><thead><tr><th>Символ</th><th>Байти (hex)</th><th>Біти</th></tr></thead><tbody></tbody></table>
+          </div></div>
+          <div class="step"><span class="step-n">2</span><div>
+            <b>Кадр із маркерами.</b> <span class="muted">Перед даними - маркер початку і довжина, після - контрольна сума і маркер кінця.</span>
+            <div class="frame" id="s2frame"></div>
+          </div></div>
+          <div class="step"><span class="step-n">3</span><div>
+            <b>Біти → молодші біти пікселів.</b> <span class="muted">Перші записи (заголовок іде в канали R, G, B перших 22 пікселів):</span>
+            <table class="bf" id="s3table"><thead><tr><th>Піксель</th><th>Канал</th><th>Було</th><th>Біт</th><th>Стало</th><th></th></tr></thead><tbody></tbody></table>
+            <p id="s3sum" class="chart-note"></p>
+          </div></div>
+          <div class="step"><span class="step-n">4</span><div>
+            <b>Чому саме молодший біт.</b>
+            <div class="why" id="s4why"></div>
+          </div></div>
+        </div>
+      </div>
+
+      <!-- Витягти -->
+      <div class="tab-body hidden" id="tab-extract">
+        <label class="drop" id="dropExtract"><input type="file" id="fileExtract" accept="image/*">
+          <b>Перетягніть стегоконтейнер (.png)</b> або натисніть, щоб вибрати. Налаштування програма прочитає із заголовка, потрібен лише пароль, якщо він був.
+        </label>
+        <p class="file-info" id="infoExtract"></p>
+        <div class="gen-row">
+          <button class="btn" id="doExtract" disabled>Витягти повідомлення</button>
+          <button class="btn-small" id="useStego" disabled>взяти щойно створений</button>
+        </div>
+        <div id="extractOut" class="attack-out"></div>
+      </div>
+
+      <!-- Порівняти -->
+      <div class="tab-body hidden" id="tab-compare">
+        <p class="muted">Береться оригінал і стегоконтейнер із вкладки «Сховати». Можна завантажити й інші два файли однакового розміру.</p>
+        <div class="gen-row">
+          <label class="btn-small file-btn">файл A<input type="file" id="fileA" accept="image/*"></label>
+          <label class="btn-small file-btn">файл B<input type="file" id="fileB" accept="image/*"></label>
+          <span class="muted" id="cmpNames"></span>
+        </div>
+        <div id="compareOut"></div>
+      </div>
+
+      <!-- Пошук -->
+      <div class="tab-body hidden" id="tab-search">
+        <label class="drop" id="dropSearch"><input type="file" id="fileSearch" accept="image/*">
+          <b>Перетягніть будь-яке зображення</b>, щоб перевірити, чи немає в ньому LSB-тайника.
+        </label>
+        <p class="file-info" id="infoSearch"></p>
+        <div id="searchOut" class="hidden">
+          <div class="verdict-box" id="searchVerdict"></div>
+          <div class="cols">
+            <div>
+              <h3>Бітова площина</h3>
+              <div class="pick" id="planeCh">
+                <button class="mode-btn" data-c="0">R</button><button class="mode-btn" data-c="1">G</button>
+                <button class="mode-btn" data-c="2">B</button><button class="mode-btn active" data-c="-1">RGB</button>
+              </div>
+              <div class="pick" id="planeBit">
+                <button class="mode-btn active" data-b="0">біт 0</button><button class="mode-btn" data-b="1">1</button>
+                <button class="mode-btn" data-b="2">2</button><button class="mode-btn" data-b="4">4</button>
+                <button class="mode-btn" data-b="7">7</button>
+              </div>
+              <canvas id="cvPlane" class="plane"></canvas>
+              <p class="muted">Біт 7 повторює контури фото. Біт 0 у звичайному фото схожий на шум; тайник видно як смугу іншої «текстури» згори.</p>
+            </div>
+            <div>
+              <h3>Атака хі-квадрат по смугах зображення</h3>
+              <svg id="chiChart" class="chart small" viewBox="0 0 420 200" preserveAspectRatio="none"></svg>
+              <p class="muted">p ≈ 1 - значення в парах (2k, 2k+1) вирівняні, як після запису випадкових бітів. p ≈ 0 - звичайне фото. Вісь X - частка зображення згори вниз.</p>
+              <h3>Гістограми</h3>
+              <svg id="histChart" class="chart small" viewBox="0 0 420 160" preserveAspectRatio="none"></svg>
+              <p class="muted" id="histNote"></p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Метадані -->
+      <div class="tab-body hidden" id="tab-meta">
+        <label class="drop" id="dropMeta"><input type="file" id="fileMeta" accept="image/jpeg">
+          <b>Перетягніть фото з телефона (.jpg)</b>, щоб побачити, що воно розповідає про вас.
+        </label>
+        <p class="file-info" id="infoMeta"></p>
+        <div class="gen-row">
+          <label class="check inline"><input type="checkbox" id="maskGps" checked> маскувати координати на екрані</label>
+          <button class="btn" id="doClean" disabled>Очистити метадані і завантажити</button>
+        </div>
+        <div id="metaOut" class="attack-out"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Юсіфов А. / гр. 6.04.122.010.23.3 / ХНЕУ ім. С. Кузнеця / 2026</footer>
+
+  <script src="steg.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
