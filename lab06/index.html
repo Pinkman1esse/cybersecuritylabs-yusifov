@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Деканат - SQL-ін'єкції</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="mast">
+    <h1 class="brand">Дека<span class="hl">нат</span></h1>
+    <p class="tagline">Пошук студентів, картка, вхід і відгуки - кожен запит іде одночасно у вразливу і в захищену версію.</p>
+    <p class="meta">ЛР6 / Захист інформації / дані вигадані / сервер слухає лише 127.0.0.1</p>
+  </header>
+
+  <main class="sheet">
+    <section class="dossier">
+      <div class="dossier-head">
+        <span class="label">Атаки</span>
+        <span class="num">№ 006</span>
+      </div>
+      <p class="note">Натисніть приклад - він підставиться у форму поточної вкладки. Потім «Виконати».</p>
+      <div id="payloads"></div>
+      <div class="opts">
+        <span class="opt-title">База даних</span>
+        <button class="btn-small" id="reset">відновити бази</button>
+        <p class="muted" id="resetInfo"></p>
+      </div>
+    </section>
+
+    <section class="desk">
+      <nav class="tabs">
+        <button class="tab active" data-tab="search">Пошук</button>
+        <button class="tab" data-tab="student">Картка</button>
+        <button class="tab" data-tab="login">Вхід</button>
+        <button class="tab" data-tab="feedback">Відгук</button>
+        <button class="tab" data-tab="log">Журнал</button>
+      </nav>
+
+      <div class="tab-body" id="tab-search">
+        <label class="field"><span>Прізвище студента (або його частина)</span><input id="q" value="ко" spellcheck="false"></label>
+      </div>
+      <div class="tab-body hidden" id="tab-student">
+        <label class="field"><span>Номер студента (id)</span><input id="sid" value="3" spellcheck="false"></label>
+      </div>
+      <div class="tab-body hidden" id="tab-login">
+        <div class="two">
+          <label class="field"><span>Логін</span><input id="login" value="admin" spellcheck="false"></label>
+          <label class="field"><span>Пароль</span><input id="password" value="Dekanat#2026" spellcheck="false"></label>
+        </div>
+      </div>
+      <div class="tab-body hidden" id="tab-feedback">
+        <label class="field"><span>Відгук про сайт деканату</span><input id="text" value="Дякую за зручний пошук!" spellcheck="false"></label>
+      </div>
+      <div class="tab-body hidden" id="tab-log">
+        <div class="gen-row"><button class="btn" id="loadLog">Оновити журнал</button><span class="muted">останні 200 запитів, нові зверху</span></div>
+        <div id="logOut"></div>
+      </div>
+
+      <div id="runRow" class="gen-row"><button class="btn" id="run">Виконати в обох версіях</button><span class="muted" id="hint"></span></div>
+      <div class="vs" id="out">
+        <div class="col" id="out-vuln"><h3><span class="tagv">вразлива</span> рядок склеюється з вводом</h3><p class="muted">ще нічого не виконано</p></div>
+        <div class="col" id="out-safe"><h3><span class="tags">захищена</span> параметризований запит</h3><p class="muted">ще нічого не виконано</p></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Юсіфов А. / гр. 6.04.122.010.23.3 / ХНЕУ ім. С. Кузнеця / 2026</footer>
+  <script src="app.js"></script>
+</body>
+</html>
