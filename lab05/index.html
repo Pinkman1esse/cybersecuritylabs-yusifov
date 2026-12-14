@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Конверт - шифрування листів</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="mast">
+    <h1 class="brand">Кон<span class="hl">верт</span></h1>
+    <p class="tagline">Шифрування листів: ключі з моїх даних або обмін ключами Діффі - Геллмана, вкладення, вставка в пошту і розбір заголовків.</p>
+    <p class="meta">ЛР5 / Захист інформації / усе шифрується у браузері, нікуди не надсилається</p>
+  </header>
+
+  <main class="sheet">
+    <!-- Ліва колонка: я -->
+    <section class="dossier">
+      <div class="dossier-head">
+        <span class="label">Відправник</span>
+        <span class="num">№ 005</span>
+      </div>
+      <div class="two">
+        <label><span>Ім'я</span><input id="name" placeholder="Ivan"></label>
+        <label><span>Прізвище</span><input id="surname" placeholder="Petrenko"></label>
+      </div>
+      <div class="two">
+        <label><span>Рік народження</span><input id="year" placeholder="2004" maxlength="4"></label>
+        <label><span>Секретне слово</span><input id="secret" type="password" placeholder="необов'язково"></label>
+      </div>
+      <label><span>E-mail</span><input id="email" placeholder="ivan.petrenko@gmail.com"></label>
+      <div class="opts">
+        <span class="opt-title">Алгоритм шифрування</span>
+        <div class="pick" id="algPick">
+          <button class="mode-btn active" data-alg="1">ZI5-CTR (свій)</button>
+          <button class="mode-btn" data-alg="2">AES-256-GCM</button>
+        </div>
+      </div>
+      <button class="btn wide" id="doKeys">Мої ключі</button>
+      <div class="keycard hidden" id="keyCard">
+        <span class="opt-title">Ключ з даних (пароль)</span>
+        <div class="fp" id="fpPass"></div>
+        <span class="opt-title">Мій публічний ключ (Діффі - Геллман)</span>
+        <div class="fp" id="fpDh"></div>
+        <div class="gen-row">
+          <button class="btn-small" id="copyPub">копіювати публічний ключ</button>
+          <button class="btn-small" id="savePub">файл .zi5pub</button>
+        </div>
+        <p class="muted" id="keyInfo"></p>
+      </div>
+    </section>
+
+    <!-- Права колонка -->
+    <section class="desk">
+      <nav class="tabs">
+        <button class="tab active" data-tab="write">Написати</button>
+        <button class="tab" data-tab="read">Прочитати</button>
+        <button class="tab" data-tab="exchange">Обмін</button>
+        <button class="tab" data-tab="headers">Заголовки</button>
+      </nav>
+
+      <!-- Написати -->
+      <div class="tab-body" id="tab-write">
+        <div class="opts inline-opts">
+          <span class="opt-title">Ключ</span>
+          <div class="pick" id="wModePick">
+            <button class="mode-btn active" data-mode="1">спільний пароль з моїх даних</button>
+            <button class="mode-btn" data-mode="2">публічний ключ отримувача</button>
+          </div>
+        </div>
+        <label class="hidden" id="wPubBox"><span class="opt-title">Публічний ключ отримувача (вставте блок BEGIN ZI5 PUBLIC KEY)</span>
+          <textarea id="wPub" rows="4" spellcheck="false"></textarea></label>
+        <div class="mailform">
+          <label><span>Кому</span><input id="wTo" placeholder="адреса отримувача"></label>
+          <label><span>Тема <em class="warn">не шифрується - її бачить пошта</em></span><input id="wSubject" placeholder="тема листа"></label>
+          <label><span>Текст листа</span><textarea id="wText" rows="5" spellcheck="false" placeholder="Зустрічаємося завтра о 15:00"></textarea></label>
+          <label class="drop small" id="dropAttach"><input type="file" id="fileAttach" multiple><b>Вкладення</b><span id="attachNames" class="muted">перетягніть файли або натисніть - вони теж зашифруються</span></label>
+        </div>
+        <div class="gen-row">
+          <button class="btn" id="doEncrypt" disabled>Зашифрувати</button>
+          <button class="btn-small" id="copyArmor" disabled>копіювати</button>
+          <button class="btn-small" id="openMail" disabled>відкрити в пошті</button>
+          <button class="btn-small" id="saveBox" disabled>файл .zi5</button>
+        </div>
+        <p class="err hidden" id="errWrite"></p>
+        <div id="writeOut"></div>
+      </div>
+
+      <!-- Прочитати -->
+      <div class="tab-body hidden" id="tab-read">
+        <label><span class="opt-title">Зашифрований лист (вставте все від BEGIN до END) або перетягніть файл .zi5</span>
+          <textarea id="rArmor" rows="7" spellcheck="false"></textarea></label>
+        <label class="hidden" id="rPubBox"><span class="opt-title">Лист зашифровано за Діффі - Геллманом - вставте публічний ключ відправника</span>
+          <textarea id="rPub" rows="4" spellcheck="false"></textarea></label>
+        <div class="gen-row">
+          <button class="btn" id="doDecrypt" disabled>Розшифрувати</button>
+          <label class="btn-small file-btn">відкрити .zi5<input type="file" id="fileBox" accept=".zi5,.txt"></label>
+          <button class="btn-small" id="tamper">змінити 1 символ (перевірка цілісності)</button>
+        </div>
+        <div id="readOut"></div>
+      </div>
+
+      <!-- Обмін -->
+      <div class="tab-body hidden" id="tab-exchange">
+        <p class="muted">Як двоє людей отримують спільний ключ, не передаючи його поштою. Ліворуч - я (дані з лівої колонки), праворуч - моя друга скринька.</p>
+        <div class="two">
+          <label><span>Друга адреса</span><input id="xEmail" placeholder="second@gmail.com"></label>
+          <label><span>Її секретне слово</span><input id="xSecret" type="password" placeholder="інше слово"></label>
+        </div>
+        <label><span>Лист для пересилання</span><textarea id="xText" rows="2" spellcheck="false"></textarea></label>
+        <div class="gen-row"><button class="btn" id="doExchange" disabled>Показати обмін крок за кроком</button></div>
+        <div id="exchangeOut"></div>
+      </div>
+
+      <!-- Заголовки -->
+      <div class="tab-body hidden" id="tab-headers">
+        <label class="drop" id="dropEml"><input type="file" id="fileEml" accept=".eml,message/rfc822" multiple>
+          <b>Перетягніть листи .eml</b> (у Gmail: ⋮ → «Показати оригінал» → «Завантажити оригінал»). Можна два одразу - звичайний і зашифрований, щоб порівняти.
+        </label>
+        <label class="check inline"><input type="checkbox" id="maskMail" checked> маскувати адреси і IP на екрані</label>
+        <div id="headersOut"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">Юсіфов А. / гр. 6.04.122.010.23.3 / ХНЕУ ім. С. Кузнеця / 2026</footer>
+
+  <script src="mail-crypto.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
