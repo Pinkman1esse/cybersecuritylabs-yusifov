@@ -214,7 +214,7 @@ def demo(text_path: str, stego_png: str, password: str):
     # 4) розшифрування з НЕПРАВИЛЬНИМ паролем (свідомо інший, щоб відрізнявся з першого байта)
     wrong_pw = 'хибний-пароль'
     if wrong_pw == password:
-        wrong_pw = 'inший-пароль'
+        wrong_pw = 'інший-пароль'
     try:
         unpack_plaintext(vigenere(cipher, wrong_pw, decrypt=True))
         wrong_blocked = False
@@ -227,5 +227,24 @@ def demo(text_path: str, stego_png: str, password: str):
         'right_password_restores': right_ok,
         'wrong_password_blocked': wrong_blocked,
         'wrong_preview_hex': wrong_preview.hex(),
+        'cipher_preview_hex': cipher[:40].hex(),
         'cipher_bytes': len(cipher),
+        'restored_bytes': len(ok_text),
     }
+
+
+def compare_images(a_png: str, b_png: str):
+    """Порівнює два PNG однакового розміру: скільки пікселів змінено і на скільки максимум."""
+    with Image.open(a_png) as a, Image.open(b_png) as b:
+        a, b = a.convert('RGB'), b.convert('RGB')
+        if a.size != b.size:
+            raise ValueError('Картинки різного розміру.')
+        ra, rb = a.tobytes(), b.tobytes()
+    changed_px, max_diff = 0, 0
+    for i in range(0, len(ra), 3):
+        d = max(abs(ra[i] - rb[i]), abs(ra[i + 1] - rb[i + 1]), abs(ra[i + 2] - rb[i + 2]))
+        if d:
+            changed_px += 1
+            if d > max_diff:
+                max_diff = d
+    return {'pixels': len(ra) // 3, 'changed_pixels': changed_px, 'max_diff': max_diff}
